@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Member & Sale Orders API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+        }
+        .test-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-top: 10px;
+        }
+        .token-display {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border: 1px solid #ffeaa7;
+            word-break: break-all;
+        }
+        .inline-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .inline-group > div {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Member & Sale Orders API</h1>
+        <p>Test suite untuk memverifikasi sistem autentikasi member dan sale orders</p>
+    </div>
+
+    <!-- Member Authentication Tests -->
+    <div class="container">
+        <h2>👤 Member Authentication Tests</h2>
+        
+        <div class="test-section">
+            <h3>1. Register Member</h3>
+            <label>Nama:</label>
+            <input type="text" id="regNama" value="Test Member" />
+            <label>Email:</label>
+            <input type="email" id="regEmail" value="testmember@example.com" />
+            <label>Password:</label>
+            <input type="password" id="regPassword" value="password123" />
+            <label>No HP:</label>
+            <input type="text" id="regNoHp" value="081234567890" />
+            <button onclick="registerMember()">Register Member</button>
+            <div id="resultRegister"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Login Member</h3>
+            <label>Email:</label>
+            <input type="email" id="loginEmail" value="testmember@example.com" />
+            <label>Password:</label>
+            <input type="password" id="loginPassword" value="password123" />
+            <button onclick="loginMember()">Login Member</button>
+            <div id="resultLogin"></div>
+            <div id="memberTokenDisplay" class="token-display" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Get Member Profile (Protected)</h3>
+            <p style="color:#666;">Requires JWT with type='member'</p>
+            <button onclick="getMemberProfile()" id="btnProfile">Get Profile</button>
+            <div id="resultProfile"></div>
+        </div>
+    </div>
+
+    <!-- User Token Tests -->
+    <div class="container">
+        <h2>🔐 JWT Type Validation Tests</h2>
+        
+        <div class="test-section">
+            <h3>4. Login as User (Admin)</h3>
+            <label>Username:</label>
+            <input type="text" id="userUsername" value="admin" />
+            <label>Password:</label>
+            <input type="password" id="userPassword" value="admin" />
+            <button onclick="loginUser()">Login User</button>
+            <div id="resultUserLogin"></div>
+            <div id="userTokenDisplay" class="token-display" style="display:none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. Try Member Endpoint with User Token (Should Fail)</h3>
+            <p style="color:#666;">Expected: 403 Forbidden - JWT type mismatch</p>
+            <button onclick="tryMemberEndpointWithUserToken()" id="btnCrossTest">Test Cross-Type Token</button>
+            <div id="resultCrossTest"></div>
+        </div>
+    </div>
+
+    <!-- Sale Orders Tests -->
+    <div class="container">
+        <h2>🛒 Sale Orders Tests</h2>
+        
+        <div class="test-section">
+            <h3>6. Create Sale Order</h3>
+            <label>Nama Pembeli:</label>
+            <input type="text" id="orderNama" value="Customer Test" />
+            <label>Email:</label>
+            <input type="email" id="orderEmail" value="customer@example.com" />
+            <label>Alamat:</label>
+            <input type="text" id="orderAlamat" value="Jl. Test No. 123" />
+            <div class="inline-group">
+                <div>
+                    <label>Kota:</label>
+                    <input type="text" id="orderKota" placeholder="Kota" />
+                </div>
+                <div>
+                    <label>Provinsi:</label>
+                    <input type="text" id="orderProvinsi" placeholder="Provinsi" />
+                </div>
+                <div>
+                    <label>Kode Pos:</label>
+                    <input type="text" id="orderKodePos" placeholder="Kode Pos" />
+                </div>
+            </div>
+            <label>No HP:</label>
+            <input type="text" id="orderHp" value="081234567890" />
+            <button onclick="createOrder()">Create Order</button>
+            <div id="resultCreateOrder"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>7. Add Line Items</h3>
+            <p style="color:#666;">Order ID akan diisi otomatis dari order yang dibuat</p>
+            <div class="inline-group">
+                <div>
+                    <label>Foto ID:</label>
+                    <input type="text" id="lineItemFotoId" placeholder="UUID foto" />
+                </div>
+                <div>
+                    <label>Nama Foto:</label>
+                    <input type="text" id="lineItemNama" value="Sample Photo" />
+                </div>
+            </div>
+            <div class="inline-group">
+                <div>
+                    <label>Harga:</label>
+                    <input type="number" id="lineItemHarga" value="500000" />
+                </div>
+                <div>
+                    <label>Qty:</label>
+                    <input type="number" id="lineItemQty" value="2" />
+                </div>
+            </div>
+            <button onclick="addLineItem()" id="btnAddItem">Add Item to Order</button>
+            <div id="resultAddItem"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>8. Get All Sale Orders</h3>
+            <button onclick="getAllOrders()">Get All Orders</button>
+            <div id="resultGetOrders"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>9. Get Statistics</h3>
+            <button onclick="getStatistics()">Get Statistics</button>
+            <div id="resultStats"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let memberToken = '';
+        let memberId = '';
+        let userToken = '';
+        let currentOrderId = '';
+
+        function showResult(elementId, data, isSuccess) {
+            const el = document.getElementById(elementId);
+            el.className = 'result ' + (isSuccess ? 'success' : 'error');
+            el.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function registerMember() {
+            try {
+                const response = await fetch(`${API_BASE}/member/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nama: document.getElementById('regNama').value,
+                        email: document.getElementById('regEmail').value,
+                        password: document.getElementById('regPassword').value,
+                        no_hp: document.getElementById('regNoHp').value,
+                    })
+                });
+                const data = await response.json();
+                showResult('resultRegister', data, response.ok);
+            } catch (error) {
+                showResult('resultRegister', { error: error.message }, false);
+            }
+        }
+
+        async function loginMember() {
+            try {
+                const response = await fetch(`${API_BASE}/member/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value,
+                    })
+                });
+                const data = await response.json();
+                
+                if (response.ok && data.data?.token) {
+                    // API wraps payload under data
+                    memberToken = data.data.token;
+                    const member = data.data.member || {};
+                    memberId = member.id_member || member.id || '';  // Prioritas id_member
+                    // Prefill sale order form from member info
+                    if (member.nama) document.getElementById('orderNama').value = member.nama;
+                    if (member.email) document.getElementById('orderEmail').value = member.email;
+                    if (member.alamat) document.getElementById('orderAlamat').value = member.alamat;
+                    if (member.kota) document.getElementById('orderKota').value = member.kota;
+                    if (member.provinsi) document.getElementById('orderProvinsi').value = member.provinsi;
+                    if (member.kode_pos) document.getElementById('orderKodePos').value = member.kode_pos;
+                    if (member.no_hp) document.getElementById('orderHp').value = member.no_hp;
+                    document.getElementById('memberTokenDisplay').style.display = 'block';
+                    document.getElementById('memberTokenDisplay').innerHTML = 
+                        '<strong>Member Token (type: member):</strong><br>' + memberToken.substring(0, 50) + '...' +
+                        '<br><strong>Member ID:</strong> ' + memberId;
+                }
+                
+                showResult('resultLogin', data, response.ok);
+            } catch (error) {
+                showResult('resultLogin', { error: error.message }, false);
+            }
+        }
+
+        async function getMemberProfile() {
+            if (!memberToken) {
+                showResult('resultProfile', { error: 'Please login first!' }, false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/member/profile`, {
+                    headers: { 'Authorization': `Bearer ${memberToken}` }
+                });
+                const data = await response.json();
+                showResult('resultProfile', data, response.ok);
+            } catch (error) {
+                showResult('resultProfile', { error: error.message }, false);
+            }
+        }
+
+        async function loginUser() {
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('userUsername').value,
+                        password: document.getElementById('userPassword').value,
+                    })
+                });
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    userToken = data.token;
+                    document.getElementById('userTokenDisplay').style.display = 'block';
+                    document.getElementById('userTokenDisplay').innerHTML = 
+                        '<strong>User Token (type: user):</strong><br>' + userToken.substring(0, 50) + '...';
+                }
+                
+                showResult('resultUserLogin', data, response.ok);
+            } catch (error) {
+                showResult('resultUserLogin', { error: error.message }, false);
+            }
+        }
+
+        async function tryMemberEndpointWithUserToken() {
+            if (!userToken) {
+                showResult('resultCrossTest', { error: 'Please login as user first!' }, false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/member/profile`, {
+                    headers: { 'Authorization': `Bearer ${userToken}` }
+                });
+                const data = await response.json();
+                
+                // Should receive 403 Forbidden
+                const isExpectedFailure = response.status === 403;
+                showResult('resultCrossTest', {
+                    status: response.status,
+                    expected: '403 Forbidden',
+                    result: isExpectedFailure ? '✓ Token validation working!' : '✗ Security issue!',
+                    response: data
+                }, isExpectedFailure);
+            } catch (error) {
+                showResult('resultCrossTest', { error: error.message }, false);
+            }
+        }
+
+        async function createOrder() {
+            try {
+                const orderData = {
+                    tanggal: new Date().toISOString().split('T')[0],
+                    nama_pembeli: document.getElementById('orderNama').value,
+                    email: document.getElementById('orderEmail').value,
+                    alamat: document.getElementById('orderAlamat').value,
+                    no_hp: document.getElementById('orderHp').value,
+                    status: 'pending'
+                };
+                
+                // Jika member sudah login, otomatis link ke member
+                if (memberId) {
+                    orderData.id_member = memberId;
+                }
+                
+                const response = await fetch(`${API_BASE}/sale-orders`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        // Sale orders might require authentication
+                        ...(userToken ? { 'Authorization': `Bearer ${userToken}` } : {})
+                    },
+                    body: JSON.stringify(orderData)
+                });
+                const data = await response.json();
+                
+                if (response.ok && data.data?.id) {
+                    currentOrderId = data.data.id;
+                }
+                
+                showResult('resultCreateOrder', data, response.ok);
+            } catch (error) {
+                showResult('resultCreateOrder', { error: error.message }, false);
+            }
+        }
+
+        async function addLineItem() {
+            if (!currentOrderId) {
+                showResult('resultAddItem', { error: 'Please create an order first!' }, false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/sale-orders/${currentOrderId}/items`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        ...(userToken ? { 'Authorization': `Bearer ${userToken}` } : {})
+                    },
+                    body: JSON.stringify({
+                        id_foto: document.getElementById('lineItemFotoId').value,
+                        nama_foto: document.getElementById('lineItemNama').value,
+                        harga: parseFloat(document.getElementById('lineItemHarga').value),
+                        qty: parseInt(document.getElementById('lineItemQty').value)
+                    })
+                });
+                const data = await response.json();
+                showResult('resultAddItem', data, response.ok);
+            } catch (error) {
+                showResult('resultAddItem', { error: error.message }, false);
+            }
+        }
+
+        async function getAllOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/sale-orders`, {
+                    headers: {
+                        ...(userToken ? { 'Authorization': `Bearer ${userToken}` } : {})
+                    }
+                });
+                const data = await response.json();
+                showResult('resultGetOrders', data, response.ok);
+            } catch (error) {
+                showResult('resultGetOrders', { error: error.message }, false);
+            }
+        }
+
+        async function getStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/sale-orders/stats/summary`, {
+                    headers: {
+                        ...(userToken ? { 'Authorization': `Bearer ${userToken}` } : {})
+                    }
+                });
+                const data = await response.json();
+                showResult('resultStats', data, response.ok);
+            } catch (error) {
+                showResult('resultStats', { error: error.message }, false);
+            }
+        }
+    </script>
+</body>
+</html>
